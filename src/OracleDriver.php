@@ -22,9 +22,10 @@ class OracleDriver implements SimilarityDriver
         $morphClass = $prototype->getMorphClass();
         $embeddingClass = config('embedding.model');
         $dimensions = (int) config('embedding.dimensions', 1536);
-        $vectorString = '[' . implode(',', $request->vector) . ']';
+        $format = OracleVectorFormat::fromConfig();
+        $vectorString = $format->serialize($request->vector);
 
-        $distanceExpr = "VECTOR_DISTANCE(vector, TO_VECTOR(?, {$dimensions}, FLOAT32), COSINE)";
+        $distanceExpr = "VECTOR_DISTANCE(vector, TO_VECTOR(?, {$dimensions}, {$format->value}), COSINE)";
 
         $query = $embeddingClass::query()
             ->select(['embeddable_id'])

@@ -52,9 +52,27 @@ Set the similarity driver and database connection in `config/embedding.php`:
 ],
 ```
 
-### 2. Create the tables
+### 2. Choose the vector format (optional)
 
-This driver ships its own Oracle-native migrations that **replace** the default ones from `x-laravel/embedding`: `embeddings` with a `VECTOR(1536, FLOAT32)` column and `embeddables` with a native `JSON` payload column.
+Vectors are stored as `FLOAT32` by default. Set the format to `INT8` to use one byte per dimension instead of four:
+
+```env
+EMBEDDING_ORACLE_FORMAT=INT8
+```
+
+Or publish the config to `config/embedding-oracle-driver.php`:
+
+```bash
+php artisan vendor:publish --tag=embedding-oracle-config
+```
+
+With `INT8`, every vector is scaled to integers between -127 and 127 before it is written or searched. Cosine similarity changes only slightly, but the original values cannot be recovered: reading a stored vector returns the scaled integers.
+
+> **Note:** Choose the format before running the migrations. Changing it later does not convert an existing `embeddings` table; the column and the setting must always use the same format.
+
+### 3. Create the tables
+
+This driver ships its own Oracle-native migrations that **replace** the default ones from `x-laravel/embedding`: `embeddings` with a native `VECTOR` column (`VECTOR(1536, FLOAT32)` by default) and `embeddables` with a native `JSON` payload column.
 
 Publish and run the migrations (migrations are not loaded automatically — publish the driver migrations, **not** the core ones):
 
@@ -67,7 +85,7 @@ The published files are plain migrations in `database/migrations/` — customise
 
 > **Note:** `VECTOR_DISTANCE` works without an index (sequential scan). If you have the Oracle In-Memory option, add a `CREATE VECTOR INDEX ... ORGANIZATION INMEMORY NEIGHBOR GRAPH` statement after publishing the migration.
 
-### 3. Model
+### 4. Model
 
 Follow the standard `x-laravel/embedding` setup. No Oracle-specific changes are needed on your models.
 

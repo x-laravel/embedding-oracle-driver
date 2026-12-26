@@ -2,10 +2,13 @@
 
 namespace XLaravel\Embedding\Driver\Oracle\Tests\Feature;
 
+use Illuminate\Support\ServiceProvider;
 use XLaravel\Embedding\Contracts\PayloadStoreMetrics;
 use XLaravel\Embedding\Contracts\VectorStoreMetrics;
 use XLaravel\Embedding\Driver\Oracle\OracleDriver;
+use XLaravel\Embedding\Driver\Oracle\OracleEmbeddingServiceProvider;
 use XLaravel\Embedding\Driver\Oracle\OraclePayloadStoreMetrics;
+use XLaravel\Embedding\Driver\Oracle\OracleVectorFormat;
 use XLaravel\Embedding\Driver\Oracle\OracleVectorStoreMetrics;
 use XLaravel\Embedding\Driver\Oracle\Tests\TestCase;
 use XLaravel\Embedding\SimilarityManager;
@@ -43,6 +46,19 @@ class OracleEmbeddingServiceProviderTest extends TestCase
         $manager = app(SimilarityManager::class);
 
         $this->assertSame($manager->driver('oracle'), $manager->driver('oracle'));
+    }
+
+    public function test_it_uses_the_float32_format_by_default(): void
+    {
+        $this->assertSame('FLOAT32', config('embedding-oracle-driver.format'));
+        $this->assertSame(OracleVectorFormat::Float32, OracleVectorFormat::fromConfig());
+    }
+
+    public function test_it_publishes_the_config(): void
+    {
+        $paths = ServiceProvider::pathsToPublish(OracleEmbeddingServiceProvider::class, 'embedding-oracle-config');
+
+        $this->assertSame([config_path('embedding-oracle-driver.php')], array_values($paths));
     }
 
     public function test_it_binds_oracle_vector_store_metrics(): void

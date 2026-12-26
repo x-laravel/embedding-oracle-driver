@@ -16,17 +16,18 @@ class OracleVectorStore implements VectorStore
         $morphClass = $model->getMorphClass();
         $key = $model->getKey();
         $dimensions = (int) config('embedding.dimensions', 1536);
-        $vectorStr = '['.implode(',', $vector).']';
+        $format = OracleVectorFormat::fromConfig();
+        $vectorStr = $format->serialize($vector);
         $now = now()->toDateTimeString();
 
         DB::connection($connection)->statement(
             "MERGE INTO {$table} t
              USING DUAL ON (t.embeddable_type = ? AND t.embeddable_id = ? AND t.slot = ?)
              WHEN MATCHED THEN
-               UPDATE SET t.vector = TO_VECTOR(?, {$dimensions}, FLOAT32), t.updated_at = ?
+               UPDATE SET t.vector = TO_VECTOR(?, {$dimensions}, {$format->value}), t.updated_at = ?
              WHEN NOT MATCHED THEN
                INSERT (embeddable_type, embeddable_id, slot, vector, created_at, updated_at)
-               VALUES (?, ?, ?, TO_VECTOR(?, {$dimensions}, FLOAT32), ?, ?)",
+               VALUES (?, ?, ?, TO_VECTOR(?, {$dimensions}, {$format->value}), ?, ?)",
             [$morphClass, $key, $slot, $vectorStr, $now,
              $morphClass, $key, $slot, $vectorStr, $now, $now]
         );

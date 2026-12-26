@@ -14,6 +14,8 @@ class OracleEmbeddingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../config/embedding-oracle-driver.php', 'embedding-oracle-driver');
+
         $this->app->bind(VectorStore::class, OracleVectorStore::class);
         $this->app->bind(VectorStoreMetrics::class, OracleVectorStoreMetrics::class);
         $this->app->bind(PayloadStoreMetrics::class, OraclePayloadStoreMetrics::class);
@@ -25,6 +27,10 @@ class OracleEmbeddingServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], 'embedding-oracle-migrations');
+
+            $this->publishes([
+                __DIR__.'/../config/embedding-oracle-driver.php' => config_path('embedding-oracle-driver.php'),
+            ], 'embedding-oracle-config');
         }
 
         $this->app->resolving(SimilarityManager::class, function (SimilarityManager $manager) {

@@ -4,6 +4,12 @@ All notable changes to `x-laravel/embedding-oracle-driver` are documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package's major version follows `laravel/ai`.
 
+## 1.1.0 - 2026-12-26
+
+### Added
+
+- `EMBEDDING_ORACLE_FORMAT` setting (`config/embedding-oracle-driver.php`, published under the `embedding-oracle-config` tag) — stores vectors as `FLOAT32` (default) or `INT8`. `INT8` uses one byte per dimension: every vector is scaled to integers between -127 and 127 before it is written or searched, and reading a stored vector returns the scaled integers. An existing `embeddings` table is not converted.
+
 ## 1.0.1 - 2026-12-26
 
 ### Changed
