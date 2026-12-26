@@ -4,6 +4,12 @@ All notable changes to `x-laravel/embedding-oracle-driver` are documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package's major version follows `laravel/ai`.
 
+## 1.0.1 - 2026-12-26
+
+### Changed
+
+- The test image uses Oracle Instant Client 23.9 instead of 21.1. With 21.1, oci8 corrupts memory and crashes PHP when it fetches a native `VECTOR` column.
+
 ## 1.0.0 - 2026-09-24
 
 Initial release. Requires PHP ^8.3, Laravel ^12.0 | ^13.0, `x-laravel/embedding` ^1.0 and Oracle Database 26ai.
